@@ -1,0 +1,43 @@
+// הרשמה וכניסה מקומיות (בלי Firebase): לכל משתמש במכשיר יומן משלו. node tests/localauth.js
+const { chromium } = require('playwright'); const path = require('path'), fs = require('fs'), os = require('os');
+const URL = 'file://' + path.resolve(__dirname, '../app/index.html');
+const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.log((c ? '✔' : '✘') + ' ' + n + (i ? ' — ' + i : '')); };
+(async () => {
+  const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-la-')), errs = [];
+  const open = async () => { const ctx = await chromium.launchPersistentContext(ud, {offline:true}); const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(400); return {ctx, p}; };
+  const form = async (p, mode, email, pw, pw2) => { await p.click(`[data-act=authMode][data-m=${mode}]`); await p.fill('#au-e', email); await p.fill('#au-p', pw); if (mode === 'up') { await p.fill('#au-p2', pw2 == null ? pw : pw2); await p.check('input[name=agree]'); } await p.click('#au-go'); await p.waitForTimeout(1500); };
+  const wiz = async p => { for (let i = 0; i < 4; i++) await p.click('[data-act=wizNext]'); await p.click('[data-act=wizFinish]'); await p.waitForTimeout(300); };
+  let {ctx, p} = await open();
+  // יומן שהיה במכשיר לפני ההרשמה
+  await p.evaluate(() => { const d = S.blank(); d.profile = S.defaultProfile(); d.profile.name = 'ישן'; d.meals.push({id:'old1', date:U.today(), mealType:'lunch', status:'done', mode:'quick', text:'ארוחה מלפני ההרשמה', items:[]}); localStorage.setItem('bekitzbi_sheli_v1', JSON.stringify(d)); });
+  await p.reload(); await p.waitForTimeout(300);
+  ok('בלי אינטרנט ובלי משתמש — מוצג מסך הרשמה, אין גישה ליומן', !!(await p.$('#authf')) && !(await p.$('#nav a')) && (await p.textContent('main')).includes('במכשיר הזה'));
+  await p.evaluate(() => { location.hash = '#food/diary'; }); await p.waitForTimeout(200);
+  ok('כתובת ישירה למסך פנימי לא עוקפת את הכניסה', !!(await p.$('#authf')));
+  await form(p, 'up', 'a@example.com', 'secret1', 'zzz');
+  ok('סיסמאות לא זהות נדחות', (await p.textContent('main')).includes('אינן זהות'));
+  await form(p, 'up', 'A@Example.com', 'secret1');
+  const a = await p.evaluate(() => ({h: location.hash, old: S.db.meals.some(m => m.id === 'old1'), email: FB.session && FB.session.email}));
+  ok('הרשמה ראשונה במכשיר — נכנסים, והיומן שהיה במכשיר עובר למשתמש', a.old && a.email === 'a@example.com' && a.h === '#today', JSON.stringify(a));
+  await p.evaluate(() => S.upsert('meals', {id:'a1', date:U.today(), mealType:'dinner', status:'done', mode:'quick', text:'של משתמש א', items:[]}));
+  ok('הסיסמה אינה נשמרת בגלוי', await p.evaluate(() => !JSON.stringify(Object.assign({}, localStorage)).includes('secret1')));
+  await ctx.close(); ({ctx, p} = await open());
+  ok('אחרי סגירה ופתיחה נשארים מחוברים והיומן שם', await p.evaluate(() => !!FB.session && S.db.meals.some(m => m.id === 'a1')));
+  await p.click('[data-act=authOut]'); await p.click('#cfm-y'); await p.waitForTimeout(500);
+  ok('יציאה מחזירה למסך הכניסה', !!(await p.$('#authf')));
+  await form(p, 'in', 'a@example.com', 'wrong99');
+  ok('סיסמה שגויה נדחית', (await p.textContent('main')).includes('המייל או הסיסמה שגויים') && !!(await p.$('#authf')));
+  await form(p, 'up', 'a@example.com', 'another1');
+  ok('הרשמה עם מייל שכבר קיים נדחית', (await p.textContent('main')).includes('כבר קיים'));
+  await form(p, 'up', 'b@example.com', 'secret2');
+  const b = await p.evaluate(() => ({h: location.hash, n: S.db.meals.length, profile: !!S.db.profile}));
+  ok('משתמש שני מקבל יומן ריק משלו', b.h === '#wizard' && b.n === 0 && !b.profile, JSON.stringify(b));
+  await wiz(p); await p.evaluate(() => S.upsert('meals', {id:'b1', date:U.today(), mealType:'lunch', status:'done', mode:'quick', text:'של משתמש ב', items:[]}));
+  await p.click('[data-act=authOut]'); await p.click('#cfm-y'); await p.waitForTimeout(500);
+  await form(p, 'in', 'a@example.com', 'secret1');
+  const back = await p.evaluate(() => S.db.meals.map(m => m.id).sort().join(','));
+  ok('כל משתמש רואה רק את היומן שלו', back.includes('a1') && back.includes('old1') && !back.includes('b1'), back);
+  ok('ללא שגיאות JavaScript', !errs.length, errs.join(' | '));
+  fs.writeFileSync(path.join(__dirname, 'localauth-results.json'), JSON.stringify(res, null, 1));
+  console.log('\n' + res.filter(r => r[1]).length + '/' + res.length + ' עברו'); await ctx.close(); process.exit(res.every(r => r[1]) ? 0 : 1);
+})().catch(e => { console.error(e); process.exit(2); });

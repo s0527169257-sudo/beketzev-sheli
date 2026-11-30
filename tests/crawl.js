@@ -8,7 +8,7 @@ const BAD = /undefined|NaN|\[object/;
   const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:1280,height:900}, acceptDownloads:true}); const p = await ctx.newPage();
   let errs = []; const found = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(URL); for (let i = 0; i < 4; i++) await p.click('[data-act=wizNext]'); await p.click('[data-act=wizFinish]'); await p.waitForTimeout(200);
+  await p.addInitScript(() => { window.BKS_NOAUTH = true; }); await p.goto(URL); for (let i = 0; i < 4; i++) await p.click('[data-act=wizNext]'); await p.click('[data-act=wizFinish]'); await p.waitForTimeout(200);
   await p.evaluate(() => {
     const c = {id:'c1', name:'המאמן', role:'coach', proId:'pro_demo', scopes:{activity:true}, periodDays:30, expires:U.addDays(U.today(), 30), status:'active', grantId:'g1'};
     S.db.contacts.push(c); Sync.queue('grant', 'g1', {grantId:'g1', proId:'pro_demo', ownerName:'בודק', scopes:c.scopes, expires:c.expires, from:''}); Share.push(c);

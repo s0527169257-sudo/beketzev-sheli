@@ -8,7 +8,9 @@ const launch = () => _electron.launch({executablePath: require(dir + '/node_modu
   let app = await launch(), w = await app.firstWindow(); await w.waitForTimeout(800);
   const title = await w.title(), hash = await w.evaluate(() => location.hash);
   const userData = await app.evaluate(({app}) => app.getPath('userData'));
-  ok('האפליקציה נפתחת בחלון משלה עם הכותרת „בקצב שלי”', title === 'בקצב שלי', 'מסך פתיחה: ' + hash);
+  ok('האפליקציה נפתחת בחלון משלה עם הכותרת „בקצב שלי”', title === 'בקצב שלי');
+  ok('בפתיחה ראשונה מוצג מסך הרשמה וכניסה', !!(await w.$('#authf')));
+  await w.click('[data-act=authMode][data-m=up]'); await w.fill('#au-e', 'tester@example.com'); await w.fill('#au-p', 'secret1'); await w.fill('#au-p2', 'secret1'); await w.check('input[name=agree]'); await w.click('#au-go'); await w.waitForTimeout(1500);
   for (let i = 0; i < 4; i++) await w.click('[data-act=wizNext]'); await w.click('[data-act=wizFinish]'); await w.waitForTimeout(300);
   ok('אחרי ההגדרה הראשונית נפתח „היום שלי”', (await w.textContent('h1')).includes('היום שלי'));
   await w.click('#fab'); await w.click('[data-act=mealMode][data-m=quick]').catch(() => {}); await w.fill('#mtext', 'ארוחה מבדיקת שולחן העבודה'); await w.click('#dlg-save'); await w.waitForTimeout(300);

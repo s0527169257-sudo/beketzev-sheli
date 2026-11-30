@@ -10,7 +10,7 @@ const FAKE = `(() => {
 const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.log((c ? '✔' : '✘') + ' ' + n + (i ? ' — ' + i : '')); };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  const device = async () => { const ctx = await b.newContext(); await ctx.exposeFunction('__get', p => (p in store ? store[p] : null)); await ctx.exposeFunction('__set', (p, d) => { store[p] = d; }); await ctx.addInitScript(FAKE); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(600); return p; };
+  const device = async () => { const ctx = await b.newContext(); await ctx.exposeFunction('__get', p => (p in store ? store[p] : null)); await ctx.exposeFunction('__set', (p, d) => { store[p] = d; }); await ctx.addInitScript(FAKE); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { window.BKS_NOAUTH = true; }); await p.goto(URL); await p.waitForTimeout(600); return p; };
   const addMeal = (p, text) => p.evaluate(t => { S.upsert('meals', {id:U.uid(), date:U.today(), mealType:'lunch', status:'done', mode:'quick', text:t, items:[], createdAt:Date.now()}); }, text);
   const texts = p => p.evaluate(() => S.db.meals.filter(m => m.mode === 'quick' && /^M\d/.test(m.text || '')).map(m => m.text).sort().join(','));
   const A = await device();
@@ -31,7 +31,7 @@ const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.l
   ok('מחיקה במכשיר אחד נעלמת גם בשני', (await texts(B)) === 'M1,M3,M4' && (await texts(A)) === 'M1,M3,M4', await texts(B));
   await B.evaluate(() => { const m = S.db.meals.find(x => x.text === 'M1'); m.note = 'נערך בב׳'; m.updatedAt = Date.now(); S.save(); }); await A.waitForTimeout(3500);
   ok('עריכת רשומה במכשיר אחד מתעדכנת בשני', (await A.evaluate(() => S.db.meals.find(x => x.text === 'M1').note)) === 'נערך בב׳');
-  const ctx3 = await b.newContext(); const p3 = await ctx3.newPage(); await p3.goto(URL); await p3.waitForTimeout(300);
+  const ctx3 = await b.newContext(); const p3 = await ctx3.newPage(); await p3.addInitScript(() => { window.BKS_NOAUTH = true; }); await p3.goto(URL); await p3.waitForTimeout(300);
   ok('בלי חשבון (אפליקציית Windows / קובץ מקומי) — עובד כרגיל במכשיר', (await p3.evaluate(() => location.hash)) === '#wizard' && !(await p3.textContent('#tools')).includes('☁'));
   ok('ללא שגיאות JavaScript', !errs.length, errs.join(' | '));
   fs.writeFileSync(path.join(__dirname, 'cloud-results.json'), JSON.stringify(res, null, 1));

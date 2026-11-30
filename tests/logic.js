@@ -6,7 +6,7 @@ const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.l
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({viewport:{width:390, height:844}}); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto(URL); for (let i = 0; i < 4; i++) await p.click('[data-act=wizNext]'); await p.click('[data-act=wizFinish]'); await p.waitForTimeout(200);
+  await p.addInitScript(() => { window.BKS_NOAUTH = true; }); await p.goto(URL); for (let i = 0; i < 4; i++) await p.click('[data-act=wizNext]'); await p.click('[data-act=wizFinish]'); await p.waitForTimeout(200);
   await p.evaluate(() => { S.db.profile.showWeight = true; S.save(); });
   // תצוגת טלפון: בלי גלילה אופקית, וכפתורים לא קטנים מדי
   const wide = [], tiny = [];

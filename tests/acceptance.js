@@ -6,7 +6,7 @@ const results = []; const ok = (n, c, info) => { results.push([n, !!c, info || '
 const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-')), dl = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-dl-'));
 const errs = [];
 async function open(){ const ctx = await chromium.launchPersistentContext(ud, {acceptDownloads:true, offline:true, locale:'he-IL', viewport:{width:1280, height:900}});
-  const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(150); return {ctx, p}; }
+  const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { window.BKS_NOAUTH = true; }); await p.goto(URL); await p.waitForTimeout(150); return {ctx, p}; }
 const db = p => p.evaluate(() => JSON.parse(localStorage.getItem('bekitzbi_sheli_v1')));
 const go = async (p, h) => { await p.evaluate(h => location.hash = h, h); await p.waitForTimeout(120); };
 (async () => {
@@ -83,7 +83,7 @@ const go = async (p, h) => { await p.evaluate(h => location.hash = h, h); await 
   await ctx.close();
   // סביבת בדיקה נפרדת: פרופיל חדש ריק ושחזור לתוכו
   const ud2 = fs.mkdtempSync(path.join(os.tmpdir(), 'bks2-'));
-  const c2 = await chromium.launchPersistentContext(ud2, {offline:true}); const p2 = c2.pages()[0]; await p2.goto(URL); await p2.waitForTimeout(100);
+  const c2 = await chromium.launchPersistentContext(ud2, {offline:true}); const p2 = c2.pages()[0]; await p2.addInitScript(() => { window.BKS_NOAUTH = true; }); await p2.goto(URL); await p2.waitForTimeout(100);
   await p2.evaluate(() => { S.db.profile = S.defaultProfile(); S.save(); App.render(); }); await go(p2, '#settings/data');
   await p2.setInputFiles('#restore-file', bpath); await p2.waitForTimeout(300);
   const prev = await p2.textContent('#dlg'); await p2.click('#dlg-save'); await p2.waitForTimeout(150);

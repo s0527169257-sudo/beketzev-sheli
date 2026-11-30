@@ -10,7 +10,7 @@ const App = {
   applyLook(){ const p = S.p(), b = document.body; b.dataset.theme = p.theme || 'auto'; document.documentElement.style.fontSize = (17 * (p.fontScale || 100) / 100) + 'px';
     b.classList.toggle('compact', !!p.compact); b.classList.toggle('nomotion', !!p.reduceMotion || !p.animations); b.classList.toggle('priv', App.priv); },
   render(){
-    if (typeof FB !== 'undefined' && FB.enabled && !FB.session) { if (!document.getElementById('authf')) FB.screen(); return; } // בלי כניסה אין גישה לשום מסך
+    if (typeof FB !== 'undefined' && FB.required && !FB.session) { if (!document.getElementById('authf')) FB.screen(); return; } // בלי כניסה אין גישה לשום מסך
     const r = App.route(), main = document.getElementById('main'), nav = document.getElementById('nav');
     if (typeof Cloud !== 'undefined' && Cloud.on && !Cloud.ready) { document.getElementById('main').innerHTML = '<div class="card empty"><p>☁ טוען את היומן שלך…</p></div>'; App.renderTools(); return; }
     if (!S.db.profile && r.view !== 'wizard') { location.hash = '#wizard'; return; }
@@ -51,4 +51,4 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { e.preventDefault(); Act.runToggle(); } else if (e.key === 'ArrowLeft' || e.key === 'n' || e.key === 'מ') { Act.runNext(); } else if (e.key === 's' || e.key === 'S' || e.key === 'ד') { Act.runSkip(); } else if (e.key === 'f' || e.key === 'F' || e.key === 'כ') { Act.runFinish(); }
 });
-if (typeof FB !== 'undefined' && FB.enabled) FB.start(); else { App.boot(); if (typeof Cloud !== 'undefined') Cloud.init(); }
+if (typeof FB !== 'undefined' && FB.required) FB.start(); else { App.boot(); if (typeof Cloud !== 'undefined') Cloud.init(); }

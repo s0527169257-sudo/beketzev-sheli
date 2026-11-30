@@ -6,7 +6,7 @@ const SHOTS = process.argv[2] || path.join(__dirname, 'shots'); fs.mkdirSync(SHO
 const results = []; const ok = (n, c, info) => { results.push([n, !!c, info || '']); console.log((c ? '✔' : '✘') + ' ' + n + (info ? ' — ' + info : '')); };
 const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-sc-')), dl = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-sc-dl-')); const errs = [];
 async function open(vp){ const ctx = await chromium.launchPersistentContext(ud, {acceptDownloads:true, offline:true, locale:'he-IL', viewport:vp || {width:1280, height:900}});
-  const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(200); return {ctx, p}; }
+  const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { window.BKS_NOAUTH = true; }); await p.goto(URL); await p.waitForTimeout(200); return {ctx, p}; }
 const db = p => p.evaluate(() => JSON.parse(localStorage.getItem(S.KEY)));
 const go = async (p, h) => { await p.evaluate(h => location.hash = h, h); await p.waitForTimeout(150); };
 const toast = p => p.textContent('#toast').catch(() => '');
@@ -102,7 +102,7 @@ const toast = p => p.textContent('#toast').catch(() => '');
   const n0 = (await db(p)).meals.length;
   await p.setInputFiles('#restore-file', bad); await p.waitForTimeout(300); const err = (await p.textContent('#dlg')).includes('לא ניתן לשחזר'); await p.keyboard.press('Escape');
   const n1 = (await db(p)).meals.length;
-  const ud2 = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-sc2-')), c2 = await chromium.launchPersistentContext(ud2, {offline:true}), p2 = c2.pages()[0]; await p2.goto(URL); await p2.waitForTimeout(150);
+  const ud2 = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-sc2-')), c2 = await chromium.launchPersistentContext(ud2, {offline:true}), p2 = c2.pages()[0]; await p2.addInitScript(() => { window.BKS_NOAUTH = true; }); await p2.goto(URL); await p2.waitForTimeout(150);
   await p2.evaluate(() => { S.db.profile = S.defaultProfile(); S.save(); location.hash = '#settings/data'; App.render(); }); await p2.waitForTimeout(100);
   await p2.setInputFiles('#restore-file', bpath); await p2.waitForTimeout(300); await p2.click('#dlg-save'); await p2.waitForTimeout(150);
   const r2 = await p2.evaluate(() => ({meals:S.db.meals.length, tpl:S.db.templates.length, name:S.db.profile.name, dec:S.db.decisions.length})); await c2.close();
