@@ -1,0 +1,25 @@
+{
+ "name": "בקצב שלי",
+ "short_name": "בקצב שלי",
+ "description": "יומן אוכל, פעילות והרגלים",
+ "lang": "he",
+ "dir": "rtl",
+ "start_url": "./index.html#today",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f5f3ee",
+ "theme_color": "#0b5a60",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
