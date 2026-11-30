@@ -83,13 +83,14 @@ Act.quickSave = () => {
 
 /* ---------- „מה מתאים לי כרגע?” ---------- */
 const NowWhat = {
-  OPTS: [['unavailable','🍽','האוכל שתכננתי לא זמין'],['lesstime','⏳','יש לי פחות זמן ממה שחשבתי'],['hall','🍲','אני בחדר אוכל'],['away','👋','לא נכנסתי כמה ימים'],['close','🌙','אני רוצה לסגור את היום'],['ask','💬','יש לי שאלה למאמן']],
+  OPTS: [['unavailable','🍽','האוכל שתכננתי לא זמין'],['lesstime','⏳','יש לי פחות זמן ממה שחשבתי'],['hall','🍲','אני בחדר אוכל'],['away','👋','לא נכנסתי כמה ימים'],['shop','🛒','אני הולך לסופר'],['close','🌙','אני רוצה לסגור את היום'],['ask','💬','יש לי שאלה למאמן']],
   card(){ return `<section class="card nowwhat"><h2>🧭 מה מתאים לי כרגע?</h2><div class="grid g3">${NowWhat.OPTS.map(o => `<button class="choice" data-act="nowWhat" data-k="${o[0]}"><span aria-hidden="true">${o[1]}</span> ${o[2]}</button>`).join('')}</div></section>`; }
 };
 Act.nowWhat = d => {
   const t = U.today();
   if (d.k === 'hall') return Food.openMeal({mode:'hall'});
   if (d.k === 'close') { location.hash = '#daysum'; return; }
+  if (d.k === 'shop') { location.hash = '#food/basket'; return; }
   if (d.k === 'away') return Act.backAfterBreak();
   if (d.k === 'ask') return Share.askCoach();
   if (d.k === 'unavailable') {

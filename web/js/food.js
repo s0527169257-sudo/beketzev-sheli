@@ -419,9 +419,10 @@ Act.printPage = () => window.print();
 const Views = {};
 Views.food = sub => {
   sub = sub || 'diary'; const u = Food.ui; if (!u.date) u.date = U.today(); if (!u.shopWeek) u.shopWeek = U.weekStart(U.today());
-  const tabs = UI.tabs('food', sub, [['diary','יומן אוכל'],['week','לוח שבועי'],['templates','תבניות ארוחה'],['recipes','מתכונים'],['lib','מאגר מאכלים'],['shop','רשימת קניות'],['fridge','מה יש לי במקרר?']]);
+  const tabs = UI.tabs('food', sub, [['diary','יומן אוכל'],['week','לוח שבועי'],['templates','תבניות ארוחה'],['recipes','מתכונים'],['lib','מאגר מאכלים'],['basket','🛒 סל לסופר'],['shop','רשימת קניות מהתכנון'],['fridge','מה יש לי במקרר?']]);
   let h = `<h1>🥗 אוכל</h1>${tabs}`;
   if (sub === 'week') return h + Week.view();
+  if (sub === 'basket') return h + Views.basket();
   if (sub === 'diary') {
     const ms = S.db.meals.filter(m => m.date === u.date).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     h += `<div class="card"><div class="row between"><h2>${U.fmtLong(u.date)}${u.date === U.today() ? ' (היום)' : ''}</h2><div class="row"><button class="sm ghost" data-act="diaryDay" data-n="-1">→ יום קודם</button><button class="sm ghost" data-act="diaryDay" data-n="0">היום</button><button class="sm ghost" data-act="diaryDay" data-n="1">יום הבא ←</button>

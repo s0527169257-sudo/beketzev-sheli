@@ -1,7 +1,7 @@
 // סריקה: לוחץ על כל כפתור בכל מסך (ועל "שמירה" בכל חלון שנפתח) ותופס שגיאות. node tests/crawl.js
 const { chromium } = require('playwright'); const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../app/index.html');
-const ROUTES = ['today','food/diary','food/week','food/templates','food/recipes','food/lib','food/shop','food/fridge','activity/log','activity/week','activity/lib','progress/summary','progress/measures','progress/feeling','progress/export','settings/personal','settings/home','settings/reminders','settings/data','settings/content','settings/roadmap','quick','daysum','complete','weekly','decisions','decisions/history','ideas','search','assistant','trash','work','work/share','work/meetings','work/log','work/pro','more'];
+const ROUTES = ['today','food/diary','food/week','food/templates','food/recipes','food/lib','food/basket','food/shop','food/fridge','activity/log','activity/week','activity/lib','progress/summary','progress/measures','progress/feeling','progress/export','settings/personal','settings/home','settings/reminders','settings/data','settings/content','settings/roadmap','quick','daysum','complete','weekly','decisions','decisions/history','ideas','search','assistant','trash','work','work/share','work/meetings','work/log','work/pro','more'];
 const SKIP = new Set(['wipeAll','sandboxEnter','sandboxLeave','sandboxReset','printPage','printPage2','expPrint','weeklyPrint','recipePrint','runFull','voiceRec','notifyPerm','notifyTest','backupPick','importPick','clearDemo','privToggle','fabReport']);
 const BAD = /undefined|NaN|\[object/;
 (async () => {

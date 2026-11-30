@@ -10,7 +10,7 @@ const S = {
   defaultProfile(){
     return {name:'', manage:{meals:true, activity:true, weight:false, habits:true}, mealTimes:{breakfast:'07:30', lunch:'13:00', dinner:'19:30', snack:''}, trainDays:[0,2,4], freeMinutes:20,
       env:'home', kosher:'', budget:null, liked:'', avoid:'', equipment:'', weight:null, goalWeight:null, logMode:'simple', showCalories:true, showWeight:true,
-      homeOrder:['meals','activity','habits','tips','feeling'], pinned:['quick','summary','search'], startView:'today', compact:false, theme:'auto', fontScale:100, reduceMotion:false, animations:true, quietMode:false, feedback:'short', showHunger:true, timerSound:'beep', autoPauseHidden:false, notifyComments:false, privateNotif:true, equipByPlace:{'בית':'','חדר כושר':'','בחוץ':''}, weekGoal:'', challenge:'', quietFrom:'22:00', quietTo:'07:00', shabbatFrom:'16:00', shabbatTo:'20:00', shabbatQuiet:true, created:Date.now()};
+      homeOrder:['meals','activity','habits','tips','feeling'], pinned:['quick','summary','basket'], startView:'today', compact:false, theme:'auto', fontScale:100, reduceMotion:false, animations:true, quietMode:false, feedback:'short', showHunger:true, timerSound:'beep', autoPauseHidden:false, notifyComments:false, privateNotif:true, equipByPlace:{'בית':'','חדר כושר':'','בחוץ':''}, weekGoal:'', challenge:'', quietFrom:'22:00', quietTo:'07:00', shabbatFrom:'16:00', shabbatTo:'20:00', shabbatQuiet:true, created:Date.now()};
   },
   load(){
     let raw = null;

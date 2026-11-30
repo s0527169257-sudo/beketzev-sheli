@@ -1,7 +1,7 @@
 // בדיקות נכונות (לוגיקה) ותצוגת טלפון בכל המסכים. node tests/logic.js
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 const URL = 'file://' + path.resolve(__dirname, '../app/index.html');
-const ROUTES = ['today','food/diary','food/week','food/templates','food/recipes','food/lib','food/shop','food/fridge','activity/log','activity/lib','progress/summary','progress/measures','progress/feeling','progress/export','settings/personal','settings/home','settings/reminders','settings/data','settings/content','quick','daysum','complete','weekly','decisions','ideas','search','assistant','trash','work','work/share','work/pro','more'];
+const ROUTES = ['today','food/diary','food/week','food/templates','food/recipes','food/lib','food/basket','food/shop','food/fridge','activity/log','activity/lib','progress/summary','progress/measures','progress/feeling','progress/export','settings/personal','settings/home','settings/reminders','settings/data','settings/content','quick','daysum','complete','weekly','decisions','ideas','search','assistant','trash','work','work/share','work/pro','more'];
 const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.log((c ? '✔' : '✘') + ' ' + n + (i ? ' — ' + i : '')); };
 (async () => {
   const b = await chromium.launch(); const errs = [];
