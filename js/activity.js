@@ -88,7 +88,7 @@ const Actv = {
     ss.idx++; ss.stepStart = Actv.elapsed(ss); S.save(); App.render();
   },
   tick(){
-    const ss = S.db.session, el = document.getElementById('tm-main'); if (!ss || !el) return;
+    const ss = S.db && S.db.session, el = document.getElementById('tm-main'); if (!ss || !el) return;
     const e = Actv.elapsed(ss), step = ss.seq[ss.idx], se = e - ss.stepStart;
     document.getElementById('tm-total').textContent = U.mmss(e);
     if (step.seconds) {

@@ -7,13 +7,15 @@
    ===================================================================== */
 const Cloud = {
   on: !!(window.claude && window.claude.use), ready:false, dirty:false, busy:false, db:null, uid:null, dl:null, desktop:null, state:'local', last:{}, CH:180000,
-  label(){ return {local:'', loading:'☁ טוען מהחשבון…', saving:'☁ שומר…', saved:'☁ נשמר בחשבון', error:'⚠ לא נשמר בחשבון — נשמר בדפדפן', offline:'☁ שמירה בחשבון לא זמינה — נשמר בדפדפן'}[Cloud.state]; },
-  col(){ return Cloud.db.collection('data/users/' + Cloud.uid + '/' + (Sandbox.on() ? 'sandbox' : 'journal')); },
+  label(){ if (Cloud.fb && Cloud.state === 'error') return '⚠ אין חיבור — נשמר במכשיר ויסתנכרן כשיחזור'; return {local:'', loading:'☁ טוען מהחשבון…', saving:'☁ שומר…', saved:'☁ נשמר בחשבון', error:'⚠ לא נשמר בחשבון — נשמר בדפדפן', offline:'☁ שמירה בחשבון לא זמינה — נשמר בדפדפן'}[Cloud.state]; },
+  col(){ return Cloud.db.collection((Cloud.fb ? 'users/' : 'data/users/') + Cloud.uid + '/' + (Sandbox.on() ? 'sandbox' : 'journal')); },
   payload(){ let srv = null; try { srv = localStorage.getItem(Server.key()); } catch(e){} const d = Object.assign({}, S.db); delete d.voiceNotes; return JSON.stringify({db:d, server:srv}); },
   dev: Math.random().toString(36).slice(2, 10), base: 0, rev: null,
   foreign(m){ return m.dev !== Cloud.dev && m.rev !== Cloud.rev; },
   // מיזוג שני עותקים של היומן: איחוד רשומות לפי מזהה, הרשומה החדשה יותר גוברת, ומה שנמחק (סל מחזור) לא חוזר
   merge(local, remote){
+    const w = Math.max(local.wipedAt || 0, remote.wipedAt || 0); // „מחיקת כל המידע” במכשיר אחד גוברת על עותקים ישנים יותר
+    if (w && (local.savedAt || 0) < w) return JSON.parse(JSON.stringify(remote)); if (w && (remote.savedAt || 0) < w) return JSON.parse(JSON.stringify(local));
     const newer = (remote.savedAt || 0) >= (local.savedAt || 0) ? remote : local, older = newer === remote ? local : remote, out = Object.assign({}, older, newer);
     const stamp = x => x.updatedAt || x.editedAt || x.savedAt || x.at || x.createdAt || 0;
     Object.keys(out).forEach(k => {
@@ -51,13 +53,14 @@ const Cloud = {
   async init(){
     if (!Cloud.on) return;
     Cloud.state = 'loading'; App.renderTools && App.renderTools();
-    try { Cloud.dl = await window.claude.use('downloads'); } catch(e){}
-    try { Cloud.desktop = await window.claude.use('desktop'); } catch(e){}
-    let db = null, user = null;
-    try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch(e){}
-    if (!db || !user) { Cloud.state = 'offline'; Cloud.ready = true; App.render(); return; }
-    Cloud.uid = await user.id(); if (!Cloud.uid) { Cloud.state = 'offline'; Cloud.ready = true; App.render(); return; }
-    Cloud.db = db;
+    if (window.claude && window.claude.use) { try { Cloud.dl = await window.claude.use('downloads'); } catch(e){}
+      try { Cloud.desktop = await window.claude.use('desktop'); } catch(e){} }
+    if (typeof FB !== 'undefined' && FB.enabled && FB.session) { Cloud.fb = true; Cloud.db = FB.dbApi(); Cloud.uid = FB.session.uid; }
+    else { let db = null, user = null;
+      try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch(e){}
+      if (!db || !user) { Cloud.state = 'offline'; Cloud.ready = true; App.render(); return; }
+      Cloud.uid = await user.id(); if (!Cloud.uid) { Cloud.state = 'offline'; Cloud.ready = true; App.render(); return; }
+      Cloud.db = db; }
     const timer = setTimeout(() => { if (!Cloud.ready) { Cloud.state = 'error'; Cloud.ready = true; App.render(); } }, 10000);
     try {
       const meta = await Cloud.col().doc('meta').get();
@@ -104,7 +107,7 @@ if (Cloud.on) {
 }
 Act.desktopInstall = () => { if (Cloud.desktop) Cloud.desktop.install.request().then(r => UI.toast(r === 'installed' ? 'ההתקנה התחילה — האפליקציה תופיע עם סמל משלה.' : 'ההתקנה לא הושלמה.'), () => UI.toast('ההתקנה אינה זמינה כאן. היא אפשרית מאפליקציית Claude למחשב.')); };
 Cloud.installCard = async () => {
-  const box = document.getElementById('install-card'); if (!box) return;
+  const box = document.getElementById('install-card'); if (!box) return; if (Cloud.fb) { box.hidden = true; return; }
   let st = 'unavailable'; try { st = Cloud.desktop ? await Cloud.desktop.install.state() : 'unavailable'; } catch(e){}
   box.innerHTML = `<h2>📲 להוסיף למסך הבית</h2>
     ${st === 'available' ? '<p>במחשב: התקנה כאפליקציה עם חלון וסמל משלה.</p><button class="pri" data-act="desktopInstall">התקנה במחשב</button>' : st === 'installed' ? '<p>✔ האפליקציה כבר מותקנת במחשב הזה.</p>' : ''}

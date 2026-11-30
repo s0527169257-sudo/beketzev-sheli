@@ -5,11 +5,12 @@ const App = {
   priv: false, startedAt: Date.now(),
   ctxDate(){ const r = App.route(); if (r.view === 'food' && (r.sub === 'diary' || !r.sub) && Food.ui.date) return Food.ui.date; if (r.view === 'daysum') return DaySum.date(); return U.today(); },
   renderTools(){ const el = document.getElementById('tools'); if (!el) return; const c = typeof Cloud !== 'undefined' && Cloud.on ? Cloud.label() : '';
-    el.innerHTML = (c ? `<span class="cloud" role="status">${c}</span>` : '') + (S.db && S.db.profile ? `<button class="sm ghost" data-act="privToggle" aria-pressed="${App.priv}" title="הסתרת מספרים והערות אישיות">${App.priv ? '🙈 מצב פרטי' : '👁 מצב פרטי'}</button>` : ''); },
+    el.innerHTML = (c ? `<span class="cloud" role="status">${c}</span>` : '') + (typeof FB !== 'undefined' && FB.session ? `<button class="sm ghost" data-act="authOut" title="${U.esc(FB.session.email)}">יציאה</button>` : '') + (S.db && S.db.profile ? `<button class="sm ghost" data-act="privToggle" aria-pressed="${App.priv}" title="הסתרת מספרים והערות אישיות">${App.priv ? '🙈 מצב פרטי' : '👁 מצב פרטי'}</button>` : ''); },
   route(){ const h = (location.hash || '#today').slice(1).split('/'); return {view:h[0] || 'today', sub:h[1] || ''}; },
   applyLook(){ const p = S.p(), b = document.body; b.dataset.theme = p.theme || 'auto'; document.documentElement.style.fontSize = (17 * (p.fontScale || 100) / 100) + 'px';
     b.classList.toggle('compact', !!p.compact); b.classList.toggle('nomotion', !!p.reduceMotion || !p.animations); b.classList.toggle('priv', App.priv); },
   render(){
+    if (typeof FB !== 'undefined' && FB.enabled && !FB.session) { if (!document.getElementById('authf')) FB.screen(); return; } // בלי כניסה אין גישה לשום מסך
     const r = App.route(), main = document.getElementById('main'), nav = document.getElementById('nav');
     if (typeof Cloud !== 'undefined' && Cloud.on && !Cloud.ready) { document.getElementById('main').innerHTML = '<div class="card empty"><p>☁ טוען את היומן שלך…</p></div>'; App.renderTools(); return; }
     if (!S.db.profile && r.view !== 'wizard') { location.hash = '#wizard'; return; }
@@ -50,5 +51,4 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   if (e.code === 'Space') { e.preventDefault(); Act.runToggle(); } else if (e.key === 'ArrowLeft' || e.key === 'n' || e.key === 'מ') { Act.runNext(); } else if (e.key === 's' || e.key === 'S' || e.key === 'ד') { Act.runSkip(); } else if (e.key === 'f' || e.key === 'F' || e.key === 'כ') { Act.runFinish(); }
 });
-App.boot();
-if (typeof Cloud !== 'undefined') Cloud.init();
+if (typeof FB !== 'undefined' && FB.enabled) FB.start(); else { App.boot(); if (typeof Cloud !== 'undefined') Cloud.init(); }
