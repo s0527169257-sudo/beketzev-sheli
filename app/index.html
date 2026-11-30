@@ -6,6 +6,9 @@
 <title>בקצב שלי</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5a60">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -40,5 +43,6 @@
 <script src="js/share.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/main.js"></script>
+<script>if (location.protocol === "https:" && "serviceWorker" in navigator && !(window.claude && window.claude.use)) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
