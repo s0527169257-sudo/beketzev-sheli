@@ -76,7 +76,7 @@ const FB = {
         ${m === 'up' ? `<label for="au-p2">אימות סיסמה</label><input id="au-p2" name="password2" type="password" autocomplete="new-password" dir="ltr" required minlength="6">
           <label class="chk"><input type="checkbox" name="agree" required> ${FB.local ? 'אני מבין שהחשבון נשמר במכשיר הזה בלבד, ושאם אשכח את הסיסמה לא יהיה אפשר לשחזר אותה.' : 'אני מבין שהיומן שלי נשמר בחשבון מאובטח בשירות הענן של גוגל, ושרק אני יכול לגשת אליו.'}</label>` : ''}
         <p style="margin-top:14px"><button class="pri" id="au-go" data-act="authGo" style="width:100%;justify-content:center">${T}</button></p></form>
-      <p class="center">${FB.local ? (m === 'in' ? '<span class="hint">הסיסמה נשמרת במכשיר בלבד ואי אפשר לשחזר אותה. מומלץ לייצא גיבוי מדי פעם.</span>' : '') : m === 'in' ? '<button class="link" data-act="authMode" data-m="reset">שכחתי סיסמה</button>' : m === 'reset' ? '<button class="link" data-act="authMode" data-m="in">חזרה לכניסה</button>' : ''}</p></div>`;
+      <p class="center">${FB.local ? (m === 'in' ? '<span class="hint">הסיסמה נשמרת במכשיר בלבד ואי אפשר לשחזר אותה. מומלץ לייצא גיבוי מדי פעם.</span>' : '') : m === 'in' ? '<button class="link" data-act="authMode" data-m="reset">שכחתי סיסמה</button>' : m === 'reset' ? '<button class="link" data-act="authMode" data-m="in">חזרה לכניסה</button>' : ''}</p>${typeof Invite !== 'undefined' ? Invite.html() : ''}</div>`;
     const f = document.getElementById('au-e'); if (f && !f.value) f.focus();
   },
   start(){
