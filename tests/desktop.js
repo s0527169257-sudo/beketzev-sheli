@@ -3,7 +3,8 @@ const { _electron } = require('playwright'); const path = require('path'), fs = 
 const dir = path.resolve(__dirname, '../desktop'), home = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-home-'));
 const env = Object.assign({}, process.env, {HOME: home, XDG_CONFIG_HOME: path.join(home, '.config')});
 const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.log((c ? '✔' : '✘') + ' ' + n + (i ? ' — ' + i : '')); };
-const launch = () => _electron.launch({executablePath: require(dir + '/node_modules/electron'), args: [dir, '--no-sandbox'], env});
+const prep = async app => { const w = await app.firstWindow(); await w.addInitScript(() => { window.BKS_NO_FIREBASE = true; }); await w.reload(); return app; }; // הבדיקה משתמשת בחשבון מקומי, כדי לא ליצור משתמשים בפרויקט האמיתי
+const launch = () => _electron.launch({executablePath: require(dir + '/node_modules/electron'), args: [dir, '--no-sandbox'], env}).then(prep);
 (async () => {
   let app = await launch(), w = await app.firstWindow(); await w.waitForTimeout(800);
   const title = await w.title(), hash = await w.evaluate(() => location.hash);
@@ -23,7 +24,7 @@ const launch = () => _electron.launch({executablePath: require(dir + '/node_modu
   // „עדכון גרסה”: תיקיית התוכנה נמחקת ומועתקת מחדש, תיקיית הנתונים נשארת
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-upd-')); fs.cpSync(dir, copy, {recursive:true, filter: s => !s.includes('/dist')});
   const pkg = JSON.parse(fs.readFileSync(copy + '/package.json')); pkg.version = '2.0.1'; fs.writeFileSync(copy + '/package.json', JSON.stringify(pkg));
-  app = await _electron.launch({executablePath: require(dir + '/node_modules/electron'), args: [copy, '--no-sandbox'], env}); w = await app.firstWindow(); await w.waitForTimeout(800);
+  app = await _electron.launch({executablePath: require(dir + '/node_modules/electron'), args: [copy, '--no-sandbox'], env}).then(prep); w = await app.firstWindow(); await w.waitForTimeout(800);
   const v = await app.evaluate(({app}) => app.getVersion()), kept = await w.evaluate(() => S.db.meals.some(m => m.text === 'ארוחה מבדיקת שולחן העבודה'));
   ok('גרסה חדשה מתיקייה אחרת — הרישום נשמר', kept && v === '2.0.1', 'גרסה ' + v);
   await w.screenshot({path: process.argv[2] || '/tmp/desktop.png'}); await app.close();

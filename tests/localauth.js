@@ -4,7 +4,7 @@ const URL = 'file://' + path.resolve(__dirname, '../app/index.html');
 const res = []; const ok = (n, c, i) => { res.push([n, !!c, i || '']); console.log((c ? '✔' : '✘') + ' ' + n + (i ? ' — ' + i : '')); };
 (async () => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'bks-la-')), errs = [];
-  const open = async () => { const ctx = await chromium.launchPersistentContext(ud, {offline:true}); const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(400); return {ctx, p}; };
+  const open = async () => { const ctx = await chromium.launchPersistentContext(ud, {offline:true}); await ctx.addInitScript(() => { window.BKS_NO_FIREBASE = true; }); const p = ctx.pages()[0] || await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(400); return {ctx, p}; };
   const form = async (p, mode, email, pw, pw2) => { await p.click(`[data-act=authMode][data-m=${mode}]`); await p.fill('#au-e', email); await p.fill('#au-p', pw); if (mode === 'up') { await p.fill('#au-p2', pw2 == null ? pw : pw2); await p.check('input[name=agree]'); } await p.click('#au-go'); await p.waitForTimeout(1500); };
   const wiz = async p => { for (let i = 0; i < 4; i++) await p.click('[data-act=wizNext]'); await p.click('[data-act=wizFinish]'); await p.waitForTimeout(300); };
   let {ctx, p} = await open();
