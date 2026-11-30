@@ -31,7 +31,7 @@ const Home = {
     if (h >= 19 || h < 4) return `<section class="card timecard"><h2>🌙 ערב — זמן לסגור את היום</h2><p>${s && s.saved ? 'סיכמת את היום. אפשר לעדכן.' : s ? 'יש טיוטה של סיכום היום.' : 'שלוש לחיצות: מה בוצע, מה היה קשה ומה יעזור מחר.'}</p><a class="btn pri" href="#daysum">${s && !s.saved ? 'המשך סיכום' : 'סיכום היום'}</a></section>`;
     return '';
   },
-  bottom(t){ return '<p class="center"><a class="btn" href="#more">🧭 כל המסכים</a></p>' + Home.bottom0(t); },
+  bottom(t){ return (typeof Invite !== 'undefined' ? Invite.html() : '') + '<p class="center"><a class="btn" href="#more">🧭 כל המסכים</a></p>' + Home.bottom0(t); },
   bottom0(t){ return typeof Cloud !== 'undefined' && Cloud.on ? `<p class="hint center">היומן נשמר באופן פרטי בחשבון שלך. <a href="#settings/data">גיבוי</a></p>` : `<p class="hint center">הנתונים נשמרים במכשיר זה ועובדים גם בלי אינטרנט. <a href="#settings/data">גיבוי</a></p>`; }
 };
 const Places = {
@@ -60,5 +60,17 @@ Views.more = () => {
     ['מתכננים', [['#food/week','🗓','לוח שבועי','ארוחות ופעילויות, תבניות, גרירה'],['#food/templates','📋','תבניות ארוחה',''],['#food/recipes','🍲','מתכונים',''],['#food/basket','🛒','סל לסופר','רשימה מאוזנת עם הערכת עלות'],['#food/shop','🧾','רשימת קניות מהתכנון','לפי מחלקות'],['#food/fridge','🧊','מה יש לי במקרר?',''],['#activity/lib','🏋️','ספריית פעילויות','']]],
     ['מסכמים ומחליטים', [['#daysum','🌙','סיכום היום','שלוש לחיצות'],['#weekly','📊','סיכום שבוע','מה תוכנן, מה תועד, מה לנסות'],['#decisions','🧪','מה ניסיתי','החלטות ומעקב'],['#ideas','💡','תיבת רעיונות',''],['#progress','📈','התקדמות','פעילות, הרגלים, משקל ותחושה'],['#progress/export','🖨','יצוא והדפסה','']]],
     ['עזרים', [['#search','🔎','חיפוש ביומן',''],['#assistant','🧠','עוזר מקומי','סיכומים וטיוטות לפי כללים'],['#work','🤝','עבודה עם איש מקצוע','שיתוף, הערות והצעות'],['#trash','🗑','סל מחזור ותור בדיקה',''],['#settings','⚙️','הגדרות',''],['#settings/data','💾','נתונים וגיבוי','']]]];
-  return `<h1>🧭 כל המסכים</h1>${G.map(g => `<section class="card"><h2>${g[0]}</h2><div class="grid g3">${g[1].map(x => `<a class="btn choice" href="${x[0]}"><span aria-hidden="true">${x[1]}</span><span><strong>${x[2]}</strong>${x[3] ? `<br><small class="hint">${x[3]}</small>` : ''}</span></a>`).join('')}</div></section>`).join('')}`;
+  return `<h1>🧭 כל המסכים</h1>${Invite.html()}${G.map(g => `<section class="card"><h2>${g[0]}</h2><div class="grid g3">${g[1].map(x => `<a class="btn choice" href="${x[0]}"><span aria-hidden="true">${x[1]}</span><span><strong>${x[2]}</strong>${x[3] ? `<br><small class="hint">${x[3]}</small>` : ''}</span></a>`).join('')}</div></section>`).join('')}`;
 };
+
+/* ---------- שליחה לחבר ---------- */
+const Invite = {
+  URL: 'https://s0527169257-sudo.github.io/beketzev-sheli/',
+  TEXT: 'בקצב שלי — יומן אוכל, פעילות והרגלים בעברית. נרשמים עם מייל וסיסמה, וזה עובד גם בטלפון וגם במחשב:',
+  on(){ return !(window.claude && window.claude.use); },
+  html(){ if (!Invite.on()) return ''; const msg = encodeURIComponent(Invite.TEXT + '\n' + Invite.URL);
+    return `<div class="invite"><strong>📨 לשלוח לחבר</strong><div class="row"><a class="btn wa" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button type="button" data-act="inviteCopy">העתקת הקישור</button></div><div class="hint" id="invite-msg" role="status"></div></div>`; }
+};
+Act.inviteCopy = () => { const done = ok => { const el = document.getElementById('invite-msg'); if (el) el.textContent = ok ? '✔ הקישור הועתק. אפשר להדביק אותו בכל הודעה.' : 'הקישור: ' + Invite.URL; if (ok && window.UI && S.db && S.db.profile) UI.toast('הקישור הועתק.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(Invite.URL).then(() => done(true), () => done(false));
+  else { try { const t = document.createElement('textarea'); t.value = Invite.URL; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); done(ok); } catch(e){ done(false); } } };
