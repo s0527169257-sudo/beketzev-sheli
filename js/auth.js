@@ -7,7 +7,7 @@
    ===================================================================== */
 const FB = {
   cfg: window.FIREBASE_CONFIG || {}, session: null, SKEY: 'bks_auth',
-  get enabled(){ return !!(FB.cfg.apiKey && FB.cfg.projectId) && !(window.claude && window.claude.use); },
+  get enabled(){ return !!(FB.cfg.apiKey && FB.cfg.projectId) && !(window.claude && window.claude.use) && !window.BKS_NOAUTH && !window.BKS_NO_FIREBASE; }, // שני הדגלים משמשים רק את הבדיקות האוטומטיות
   // חשבונות מקומיים: כשאין פרויקט Firebase, נרשמים ונכנסים במכשיר עצמו. לכל משתמש יומן נפרד במכשיר.
   get local(){ return !FB.enabled && !(window.claude && window.claude.use) && !window.BKS_NOAUTH; },
   get required(){ return FB.enabled || FB.local; },
@@ -83,6 +83,9 @@ const FB = {
     FB.load();
     if (!FB.session) { S.db = S.blank(); document.body.dataset.theme = 'auto'; FB.screen(); return; }
     S.HOME = 'bekitzbi_sheli_u_' + FB.session.uid; S.KEY = Sandbox.on() ? S.HOME + '_sandbox' : S.HOME;
+    // כניסה ראשונה לחשבון במכשיר שכבר היה בו יומן (חשבון מקומי עם אותו מייל, או יומן בלי חשבון): היומן עובר לחשבון
+    if (!FB.session.local) { try { if (!localStorage.getItem(S.HOME)) { const la = FB.accounts(), mine = la.find(a => a.email === String(FB.session.email || '').toLowerCase());
+      const src = mine ? localStorage.getItem('bekitzbi_sheli_u_' + mine.id) : (!la.length ? localStorage.getItem('bekitzbi_sheli_v1') : null); if (src) localStorage.setItem(S.HOME, src); } } catch(e){} }
     if (FB.session.local) { App.boot(); return; }
     Cloud.on = true; App.boot(); Cloud.init();
   }
