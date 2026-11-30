@@ -2,8 +2,8 @@
 /* ---------- סביבת התנסות (נתוני דוגמה נפרדים שאפשר לאפס) ---------- */
 const Sandbox = {
   on(){ try { return localStorage.getItem('bekitzbi_env') === 'sandbox'; } catch(e){ return false; } },
-  enter(){ localStorage.setItem('bekitzbi_env', 'sandbox'); S.KEY = 'bekitzbi_sheli_sandbox'; S.load(); if (!S.db.profile) Sandbox.reset(true); location.hash = '#today'; App.render(); },
-  leave(){ localStorage.setItem('bekitzbi_env', 'personal'); S.KEY = 'bekitzbi_sheli_v1'; S.load(); location.hash = '#today'; App.render(); UI.toast('חזרת ליומן האישי.'); },
+  enter(){ localStorage.setItem('bekitzbi_env', 'sandbox'); S.KEY = S.HOME ? S.HOME + '_sandbox' : 'bekitzbi_sheli_sandbox'; S.load(); if (!S.db.profile) Sandbox.reset(true); location.hash = '#today'; App.render(); },
+  leave(){ localStorage.setItem('bekitzbi_env', 'personal'); S.KEY = S.HOME || 'bekitzbi_sheli_v1'; S.load(); location.hash = '#today'; App.render(); UI.toast('חזרת ליומן האישי.'); },
   reset(silent){ localStorage.removeItem('bekitzbi_demo_server_sandbox'); S.db = S.blank(); const p = S.defaultProfile(); p.name = 'משתמש לדוגמה'; p.env = 'yeshiva'; p.manage.weight = true; S.db.profile = p;
     S.db.habits = [{id:'h1', name:'לתכנן שלוש ארוחות השבוע', weeklyTarget:3, time:'', archived:false}, {id:'h2', name:'לתעד פעילות פעמיים השבוע', weeklyTarget:2, time:'', archived:false}];
     Seed.demo(S.db); Seed.week(S.db); S.save(); if (!silent) { App.render(); UI.toast('סביבת ההתנסות אופסה לשבוע לדוגמה.'); } }
